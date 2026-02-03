@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Truff_elle | Premium Products</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --gold-main: #d4af37; --dark: #000000; --card-bg: #0f0f0f; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: var(--dark); color: #ffffff; margin: 0; padding: 0; }
+
+        /* ШАПКА */
+        .hero { display: flex; align-items: flex-start; justify-content: space-between; padding: 60px 3%; gap: 30px; flex-wrap: wrap; }
+        .hero-left-img { flex: 0 0 240px; }
+        .hero-left-img img { width: 100%; border-radius: 6px; border: 1px solid #222; }
+        
+        .logo-text { 
+            font-size: 4rem; margin: 0 0 10px 0; font-family: 'Georgia', serif; text-transform: uppercase; font-weight: 900; letter-spacing: 4px;
+            background: linear-gradient(to right, #8a6e2f 0%, #cbb276 22%, #e1c45e 45%, #ffffff 50%, #e1c45e 55%, #cbb276 78%, #8a6e2f 100%);
+            background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: liquidGold 4s linear infinite; filter: drop-shadow(0 0 2px rgba(212, 175, 55, 0.4));
+        }
+        @keyframes liquidGold { 0% { background-position: 0% center; } 100% { background-position: 200% center; } }
+
+        /* ОБЛОЖКИ ОТЗЫВОВ И СЕРТИФИКАТОВ */
+        .hero-reviews, .hero-certs { flex: 1; min-width: 300px; text-align: center; }
+        .grid-label { color: var(--gold-main); font-size: 1rem; text-transform: uppercase; margin-bottom: 15px; font-weight: bold; letter-spacing: 2px; }
+        .cover-img { 
+            width: 100%; height: 280px; object-fit: cover; border-radius: 12px; 
+            border: 2px solid #222; cursor: pointer; transition: 0.4s ease;
+        }
+        .cover-img:hover { border-color: var(--gold-main); transform: scale(1.02); }
+
+        /* ГАЛЕРЕЯ ПРОСМОТРА */
+        .gallery-modal { display: none; position: fixed; z-index: 20000; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); align-items: center; justify-content: center; }
+        #gallery-img { max-width: 90%; max-height: 85vh; border: 1px solid #333; }
+        .gal-btn { position: absolute; top: 50%; transform: translateY(-50%); background: none; color: var(--gold-main); border: none; font-size: 3.5rem; cursor: pointer; padding: 20px; z-index: 20001; }
+        .gal-prev { left: 10px; } .gal-next { right: 10px; }
+        .gal-close { position: absolute; top: 20px; right: 25px; font-size: 3.5rem; color: #fff; cursor: pointer; }
+
+        /* СЕТКА ТОВАРОВ 2 НА 2 */
+        .container { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
+        .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        .card { background: var(--card-bg); border-radius: 12px; overflow: hidden; border: 1px solid #1a1a1a; text-align: center; padding-bottom: 25px; }
+        .slider-container { position: relative; width: 100%; height: 400px; overflow: hidden; background: #000; }
+        .slider-track { display: flex; transition: transform 0.5s ease-in-out; height: 100%; }
+        .slider-track img, .slider-track video { min-width: 100%; height: 100%; object-fit: cover; }
+        .nav-btn { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(0,0,0,0.6); color: white; border: none; padding: 15px 10px; cursor: pointer; z-index: 10; font-size: 1.2rem; }
+        .prev { left: 5px; } .next { right: 5px; }
+
+        .card h3 { margin: 15px 0 5px; font-size: 1.1rem; color: var(--gold-main); min-height: 2.4em; display: flex; align-items: center; justify-content: center; padding: 0 10px; text-transform: uppercase; }
+        .btn-more { display: block; color: #888; font-size: 0.85rem; margin: 10px 0; cursor: pointer; }
+        .btn-order { display: inline-block; border: 1px solid var(--gold-main); color: var(--gold-main); padding: 10px 30px; text-decoration: none; border-radius: 50px; font-weight: bold; font-size: 0.85rem; transition: 0.3s; text-transform: uppercase; }
+
+        /* МОДАЛКИ ПОДРОБНЕЕ */
+        .desc-modal { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); align-items: center; justify-content: center; padding: 20px; }
+        .desc-content { background: #111; padding: 30px; border-radius: 15px; border: 1px solid var(--gold-main); max-width: 750px; width: 95%; max-height: 85vh; overflow-y: auto; text-align: left; line-height: 1.6; position: relative; scrollbar-width: none; }
+        .desc-content::-webkit-scrollbar { display: none; }
+        .close-desc { position: sticky; top: -10px; float: right; cursor: pointer; font-size: 2.5rem; color: var(--gold-main); background: #111; z-index: 100; width: 40px; text-align: center; }
+
+        /* ФУТЕР И ЦВЕТНЫЕ СОЦСЕТИ */
+        .footer-socials { text-align: center; padding: 50px 0; border-top: 1px solid #1a1a1a; margin-top: 40px; }
+        .social-icon { font-size: 3.5rem; margin: 0 30px; text-decoration: none; transition: 0.3s; display: inline-block; }
+        .fa-whatsapp { color: #25D366; }
+        .fa-instagram { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        @media (max-width: 768px) { .gallery { grid-template-columns: 1fr; } .logo-text { font-size: 2.5rem; } }
+    </style>
+</head>
+<body>
+
+<section class="hero">
+    <div class="hero-left-img"><img src="photo-eco-arabia.jpg"></div>
+    <div class="hero-content">
+        <h1 class="logo-text">Truff_elle</h1>
+        <p><strong style="color: var(--gold-main);">ECO ARABIA.</strong><br>🌿 Натуральные продукты без химии.<br>🌍 Доставка по всему миру <br> 🇪🇬 Производство Египет</p>
+    </div>
+    
+    <div class="hero-reviews">
+        <div class="grid-label">Отзывы покупателей</div>
+        <img src="reviews-cover.jpg" class="cover-img" onclick="openGallery('reviews')">
+    </div>
+    <div class="hero-certs">
+        <div class="grid-label">Наши сертификаты</div>
+        <img src="certs-cover.jpg" class="cover-img" onclick="openGallery('certs')">
+    </div>
+</section>
+
+<div class="container">
+    <div class="gallery">
+        <div class="card">
+            <div class="slider-container">
+                <button class="nav-btn prev" onclick="moveSlide(0, -1)">&#10094;</button>
+                <div class="slider-track" id="track0">
+                    <video src="truffle_video.mp4" autoplay muted loop playsinline></video>
+                    <img src="truffle_1.jpg">
+                    <img src="truffle_2.jpg">
+                    <img src="truffle_3.jpg">
+                    <img src="truffle_4.jpg">
+                </div>
+                <button class="nav-btn next" onclick="moveSlide(0, 1)">&#10095;</button>
+            </div>
+            <h3>Сок Трюфеля</h3>
+            <span class="btn-more" onclick="openDesc('desc1')">Подробнее</span>
+            <a href="https://wa.me/77479331504" class="btn-order">Заказать</a>
+        </div>
+
+        <div class="card">
+            <div class="slider-container">
+                <button class="nav-btn prev" onclick="moveSlide(1, -1)">&#10094;</button>
+                <div class="slider-track" id="track1">
+                    <video src="camel_video.mp4" autoplay muted loop playsinline></video>
+                    <img src="camel_1.jpg">
+                    <img src="camel_2.jpg">
+                    <img src="camel_3.jpg">
+                    <img src="camel_4.jpg">
+                </div>
+                <button class="nav-btn next" onclick="moveSlide(1, 1)">&#10095;</button>
+            </div>
+            <h3>Camel milk with urine</h3>
+            <span class="btn-more" onclick="openDesc('desc2')">Подробнее</span>
+            <a href="https://wa.me/77479331504" class="btn-order">Заказать</a>
+        </div>
+
+        <div class="card">
+            <div class="slider-container">
+                <button class="nav-btn prev" onclick="moveSlide(2, -1)">&#10094;</button>
+                <div class="slider-track" id="track2">
+                    <video src="black_video.mp4" autoplay muted loop playsinline></video>
+                    <img src="black_1.jpg">
+                    <img src="black_2.jpg">
+                    <img src="black_3.jpg">
+                    <img src="black_4.jpg">
+                    <img src="black_5.jpg">
+                </div>
+                <button class="nav-btn next" onclick="moveSlide(2, 1)">&#10095;</button>
+            </div>
+            <h3>Black Seed Oil</h3>
+            <span class="btn-more" onclick="openDesc('desc3')">Подробнее</span>
+            <a href="https://wa.me/77479331504" class="btn-order">Заказать</a>
+        </div>
+
+        <div class="card">
+            <div class="slider-container">
+                <button class="nav-btn prev" onclick="moveSlide(3, -1)">&#10094;</button>
+                <div class="slider-track" id="track3">
+                    <video src="palm_video.mp4" autoplay muted loop playsinline></video>
+                    <img src="palm_1.jpg">
+                    <img src="palm_2.jpg">
+                </div>
+                <button class="nav-btn next" onclick="moveSlide(3, 1)">&#10095;</button>
+            </div>
+            <h3>Palm Pollen</h3>
+            <span class="btn-more" onclick="openDesc('desc4')">Подробнее</span>
+            <a href="https://wa.me/77479331504" class="btn-order">Заказать</a>
+        </div>
+    </div>
+</div>
+
+<div class="footer-socials">
+    <a href="https://wa.me/77479331504" class="social-icon" target="_blank"><i class="fab fa-whatsapp"></i></a>
+    <a href="https://www.instagram.com/truff_elle?igsh=eHA3NTJ0MmNyZzhp&utm_source=qr" class="social-icon" target="_blank"><i class="fab fa-instagram"></i></a>
+</div>
+
+<div id="gal-modal" class="gallery-modal">
+    <span class="gal-close" onclick="closeGallery()">&times;</span>
+    <button class="gal-btn gal-prev" onclick="changeGal(-1)">&#10094;</button>
+    <img id="gallery-img" src="">
+    <button class="gal-btn gal-next" onclick="changeGal(1)">&#10095;</button>
+</div>
+
+<div id="desc1" class="desc-modal">
+    <div class="desc-content">
+        <span class="close-desc" onclick="closeDesc()">&times;</span>
+        <h2 style="color:var(--gold-main)">Сок Трюфеля</h2>
+        <p>Это удивительное средство, которое служит причиной для лечения многих заболеваний глаз. Научно доказано, что в этом растении содержится много витаминов и микроэлементов. <strong>Сок трюфеля является уникальным средством для лечения и профилактики многих глазных заболеваний, таких как:</strong></p>
+        <ul>
+            <li>Лейкома</li><li>Трахома</li><li>Глаукома</li>
+            <li>Близорукость</li><li>Дальнозоркость</li><li>Конъюнктивит (разные формы)</li>
+            <li>Острые хронические и воспалительные заболевания глаз</li>
+        </ul>
+    </div>
+</div>
+
+<div id="desc2" class="desc-modal">
+    <div class="desc-content">
+        <span class="close-desc" onclick="closeDesc()">&times;</span>
+        <h2 style="color:var(--gold-main)">Camel milk with urine 🐫</h2>
+        <p>По милости Аллаха — средство, в котором может быть исцеление. Это благословенное сочетание из исламской медицины может стать причиной облегчения от множества заболеваний:</p>
+        <p>1. Онкологические заболевания (рак), ВИЧ, Туберкулёз, Сахарный диабет I и II типа, Гепатит А, В, С, Киста, миома, липома, Нарушения артериального давления, Кожные болезни (экзема, псориаз), Водянка, Гастрит, язвенная болезнь, Бронхиальная астма, Цирроз и фиброз печени, Аллергии, Профилактика тромбозов, Болезни щитовидной железы, Мигрень, Полипы, Простатит, Инфекции мочеполовой системы, Ухудшение зрения.</p>
+        <p>Лечение - от Аллаха. <i>«...И когда я болею — Он исцеляет меня» (Сура Аш-Шу’ара, аят 80)</i></p>
+    </div>
+</div>
+
+<div id="desc3" class="desc-modal">
+    <div class="desc-content">
+        <span class="close-desc" onclick="closeDesc()">&times;</span>
+        <h2 style="color:var(--gold-main)">☘️ Black Seed Oil</h2>
+        <p><strong>(Масло черного тмина из эфиопских семян)</strong></p>
+        <p>✨ <b>Описание:</b> 100% натуральное масло холодного отжима из эфиопских семян черного тмина. Считается одним из самых сильных и ценных сортов тмина. Издавна применяется для укрепления здоровья, иммунитета и как средство против множества заболеваний.</p>
+        <p>🌿 <b>Польза:</b></p>
+        <ul>
+            <li>Укрепляет иммунитет и защитные силы организма</li>
+            <li>Поддерживает работу сердца и сосудов</li>
+            <li>Улучшает пищеварение и работу ЖКТ</li>
+            <li>Помогает при простудных и воспалительных процессах</li>
+            <li>Поддерживает здоровье кожи, волос и суставов</li>
+            <li>Обладает выраженным антиоксидантным действием</li>
+        </ul>
+        <p>💊 <b>Способ применения:</b> Взрослым: по 1 ст. л. утром и вечером за 30 минут до еды.</p>
+        <p>⚠️ <b>Противопоказания:</b> Индивидуальная непереносимость, беременность (строго запрещено), период лактации, острые заболевания ЖКТ, камни в желчном пузыре, выраженные сердечно-сосудистые патологии. Не рекомендуется детям младше 3 лет. Запрещено лицам после трансплантации органов.</p>
+        <p>📌 Более подробно указано на упаковке. Не является лекарственным препаратом.</p>
+    </div>
+</div>
+
+<div id="desc4" class="desc-modal">
+    <div class="desc-content">
+        <span class="close-desc" onclick="closeDesc()">&times;</span>
+        <h2 style="color:var(--gold-main)">🌴 Пальмовая пыльца</h2>
+        <p>🌿 <b>Польза:</b> Пальмовая пыльца — это натуральный продукт, который с древних времён использовался в арабской и восточной медицине как средство для повышения фертильности у мужчин и женщин. Содержит природные гормоноподобные соединения, витамины (A, E, B-комплекс), аминокислоты, цинк, селен и другие элементы, поддерживающие репродуктивное здоровье.</p>
+        <p>🌿 <b>Для мужчин:</b> Повышает количество и подвижность сперматозоидов, поддерживает уровень тестостерона, укрепляет половую функцию, улучшает общее состояние организма и выносливость.</p>
+        <p>🌿 <b>Для женщин:</b> Укрепляет матку, помогает при нарушениях цикла, увеличивает шансы на зачатие при бесплодии функционального характера, способствует восстановлению после родов.</p>
+        <p>🔸 <b>Способ применения:</b> По 1 капсуле 1–2 раза в день, желательно с мёдом, тёплым молоком или водой. Можно смешивать с женьшенем, чёрным тмином, пчелиной пыльцой, пергой для усиленного эффекта.</p>
+        <p>📌 <b>Важно:</b> Курс при бесплодии должен быть не менее 3 месяцев. Лучше сочетать с правильным питанием, витаминами и, при необходимости, лечением у специалистов. Хранить в сухом прохладном месте, в герметичной банке.</p>
+        <p>🌿 <b>Кому подходит:</b> Мужчинам с низким уровнем активности сперматозоидов, слабостью, хронической усталостью. Женщинам с нарушениями цикла или сниженной фертильностью.</p>
+    </div>
+</div>
+
+<script>
+    const data = {
+        reviews: Array.from({length: 38}, (_, i) => `review${i+1}.jpg`),
+        certs: Array.from({length: 9}, (_, i) => `cert${i+1}.jpg`)
+    };
+    let curType = '', curIdx = 0;
+
+    function openGallery(type) {
+        curType = type; curIdx = 0;
+        document.getElementById('gallery-img').src = data[type][curIdx];
+        document.getElementById('gal-modal').style.display = 'flex';
+    }
+    function closeGallery() { document.getElementById('gal-modal').style.display = 'none'; }
+    function changeGal(dir) {
+        curIdx = (curIdx + dir + data[curType].length) % data[curType].length;
+        document.getElementById('gallery-img').src = data[curType][curIdx];
+    }
+    function openDesc(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeDesc() { document.querySelectorAll('.desc-modal').forEach(m => m.style.display = 'none'); }
+    function moveSlide(cardIdx, direction) {
+        const track = document.getElementById('track' + cardIdx);
+        const slides = track.children.length;
+        let current = track.dataset.current ? parseInt(track.dataset.current) : 0;
+        current = (current + direction + slides) % slides;
+        track.dataset.current = current;
+        track.style.transform = `translateX(-${current * 100}%)`;
+    }
+</script>
+</body>
+</html>
